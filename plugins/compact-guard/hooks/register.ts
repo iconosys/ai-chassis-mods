@@ -16,7 +16,7 @@
 //                         as `ran`, `skipped` or `failed`; a running turn hands it back with
 //                         `cc-mod release` (`waiting`).
 
-const VERSION = '0.3.0'
+const VERSION = '0.3.1'
 const TICK_MS = 5000
 const PRESENCE_EVERY_MS = 300000
 const BRIDGE_TIMEOUT_MS = 60000
@@ -163,6 +163,24 @@ async function slot($, verb, request, session, detail) {
   return $.process.run([interpreter, ...args], { timeoutMs: BRIDGE_TIMEOUT_MS })
 }
 
+// A claim records `consumed` and takes the request out of its slot, so after it nothing runs
+// the attempt again: an exit that did not run the command must close it as `failed`, or the
+// library waits on a command that is not coming.
+// Only while it still reads `consumed`: a `superseded` the library wrote stands.
+async function abandon($, dir, seen, session, now, why) {
+  const path = `${dir}/verdicts/${seen.attempt_id}.json`
+  try {
+    const current = await readJson($, path)
+    if (current && current.state !== 'consumed') return
+    await writeJson($, path, {
+      attempt_id: seen.attempt_id, session_id: session, use_case: seen.use_case,
+      state: 'failed', detail: message(why), at: new Date(now).toISOString(),
+    })
+  } catch (error) {
+    $.ui.log(`compact-guard: could not record failed for attempt ${seen.attempt_id}: ${message(error)}`)
+  }
+}
+
 async function libraryPass($, requests, dir, session, now, compacted) {
   for (const seen of requests) {
     if (seen.session_id !== session) continue
@@ -172,6 +190,7 @@ async function libraryPass($, requests, dir, session, now, compacted) {
     try {
       request = JSON.parse(taken.stdout)
     } catch {
+      await abandon($, dir, seen, session, now, `the claim printed no request: ${String(taken.stdout).trim()}`)
       continue
     }
     const path = `${dir}/verdicts/${request.attempt_id}.json`
@@ -208,7 +227,15 @@ async function libraryPass($, requests, dir, session, now, compacted) {
       }
     } catch (error) {
       if (failureClass(error) === 'turn-running') {
-        await slot($, 'release', request, session, message(error))
+        let released
+        try {
+          released = await slot($, 'release', request, session, message(error))
+        } catch (failure) {
+          released = { exitCode: -1, stdout: message(failure) }
+        }
+        if (released.exitCode !== 0) {
+          await abandon($, dir, request, session, now, `a turn was running and the hand-back failed: ${String(released.stdout).trim()}`)
+        }
         continue
       }
       outcome = ['failed', message(error)]
