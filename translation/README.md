@@ -1,6 +1,6 @@
 # Build the mod catalog
 
-[`catalog.json`](catalog.json) records the required behaviors for the three entries
+[`catalog.json`](catalog.json) records the required behaviors for the four entries
 in the [marketplace](../.claude-plugin/marketplace.json). The declarations use the
 existing plugins as Claude bindings, including their manifests, hook modules,
 allowlists and tests. The compiler parity gate compares the emitted trees with

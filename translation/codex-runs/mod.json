@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "codex-runs",
+  "effects": [
+    "clock",
+    "draw-ui",
+    "fill-draft",
+    "read-state",
+    "run-liveness"
+  ],
+  "behaviors": [
+    {
+      "id": "session-runs-render",
+      "requires": [
+        "session-runs-render"
+      ],
+      "effects": [
+        "read-state",
+        "draw-ui"
+      ]
+    },
+    {
+      "id": "liveness-and-unavailable-states",
+      "requires": [
+        "liveness-and-unavailable-states"
+      ],
+      "effects": [
+        "read-state",
+        "run-liveness",
+        "clock"
+      ]
+    },
+    {
+      "id": "draft-preserving-actions",
+      "requires": [
+        "draft-preserving-actions"
+      ],
+      "effects": [
+        "fill-draft"
+      ]
+    },
+    {
+      "id": "toasts-and-timer-teardown",
+      "requires": [
+        "toasts-and-timer-teardown"
+      ],
+      "effects": [
+        "clock",
+        "draw-ui"
+      ]
+    }
+  ],
+  "shared": {},
+  "targets": {
+    "claude": {
+      "profile": "translation/codex-runs/claude.json",
+      "files": {
+        ".claude-plugin/plugin.json": "plugins/codex-runs/.claude-plugin/plugin.json",
+        "ALLOWLIST.toml": "plugins/codex-runs/ALLOWLIST.toml",
+        "hooks/contract.ts": "plugins/codex-runs/hooks/contract.ts",
+        "hooks/draw.ts": "plugins/codex-runs/hooks/draw.ts",
+        "hooks/hooks.json": "plugins/codex-runs/hooks/hooks.json",
+        "hooks/register.ts": "plugins/codex-runs/hooks/register.ts",
+        "hooks/runs.test.ts": "plugins/codex-runs/hooks/runs.test.ts",
+        "hooks/runs.ts": "plugins/codex-runs/hooks/runs.ts",
+        "hooks/surfaces.test.ts": "plugins/codex-runs/hooks/surfaces.test.ts",
+        "hooks/tests/fixtures/listing-lost.json": "plugins/codex-runs/hooks/tests/fixtures/listing-lost.json",
+        "hooks/tests/fixtures/listing-lost.json.ts": "plugins/codex-runs/hooks/tests/fixtures/listing-lost.json.ts",
+        "hooks/tests/fixtures/no-session.json": "plugins/codex-runs/hooks/tests/fixtures/no-session.json",
+        "hooks/tests/fixtures/no-session.json.ts": "plugins/codex-runs/hooks/tests/fixtures/no-session.json.ts",
+        "hooks/tests/fixtures/other-session.json": "plugins/codex-runs/hooks/tests/fixtures/other-session.json",
+        "hooks/tests/fixtures/other-session.json.ts": "plugins/codex-runs/hooks/tests/fixtures/other-session.json.ts",
+        "hooks/tests/fixtures/running.json": "plugins/codex-runs/hooks/tests/fixtures/running.json",
+        "hooks/tests/fixtures/running.json.ts": "plugins/codex-runs/hooks/tests/fixtures/running.json.ts",
+        "hooks/tests/tree.ts": "plugins/codex-runs/hooks/tests/tree.ts",
+        "hooks/tests/world.ts": "plugins/codex-runs/hooks/tests/world.ts"
+      }
+    },
+    "pi": {
+      "profile": "translation/codex-runs/pi.json",
+      "files": {}
+    }
+  }
+}
