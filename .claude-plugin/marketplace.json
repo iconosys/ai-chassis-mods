@@ -21,6 +21,11 @@
       "name": "compact-guard",
       "source": "./plugins/compact-guard",
       "description": "Compacts this session, or runs one slash command in it, in process when nothing can type into it"
+    },
+    {
+      "name": "codex-runs",
+      "source": "./plugins/codex-runs",
+      "description": "The cx (Codex) runs this session started, above the prompt and in a pane: verdict, runtime, result path and a token-checked stop command"
     }
   ]
 }
