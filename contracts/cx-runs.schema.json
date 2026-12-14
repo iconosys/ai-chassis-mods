@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cx run records and the cx runs listing",
+  "description": "What the codex-runs plugin reads: one cx-run/v2 record per supervised cx run, at <records_dir>/<run_id>.json, and the cx-runs/v1 listing that `cx runs ls --session <id> --json` prints. A record without claude_session_id is older than v2 and is never listed by session.",
+  "oneOf": [
+    {"$ref": "#/$defs/record"},
+    {"$ref": "#/$defs/listing"}
+  ],
+  "$defs": {
+    "nullableString": {"type": ["string", "null"]},
+    "time": {"type": ["string", "null"], "format": "date-time"},
+    "state": {"enum": ["running", "exited", "killed"]},
+    "verdict": {
+      "description": "running only while cx_pid or supervisor_pid still holds its start token; lost when the record says running and neither does.",
+      "enum": ["running", "exited", "failed", "killed", "lost"]
+    },
+    "record": {
+      "type": "object",
+      "required": ["schema", "run_id", "role", "cwd", "started_at", "state", "claude_session_id", "result_path"],
+      "properties": {
+        "schema": {"const": "cx-run/v2"},
+        "run_id": {"type": "string", "pattern": "^[0-9]+-[A-Za-z0-9]+$"},
+        "role": {"type": "string"},
+        "model": {"$ref": "#/$defs/nullableString"},
+        "effort": {"$ref": "#/$defs/nullableString"},
+        "cwd": {"type": "string"},
+        "started_at": {"$ref": "#/$defs/time"},
+        "ended_at": {"$ref": "#/$defs/time"},
+        "state": {"$ref": "#/$defs/state"},
+        "exit_status": {"type": ["integer", "null"]},
+        "reason": {"$ref": "#/$defs/nullableString"},
+        "cx_pid": {"type": "integer"},
+        "cx_start_token": {"$ref": "#/$defs/nullableString"},
+        "supervisor_pid": {"type": "integer"},
+        "supervisor_start_token": {"$ref": "#/$defs/nullableString"},
+        "child_pid": {"type": ["integer", "null"]},
+        "child_pgid": {"type": ["integer", "null"], "description": "The Codex process group on POSIX; null on Windows."},
+        "child_start_token": {"$ref": "#/$defs/nullableString"},
+        "claude_session_id": {"$ref": "#/$defs/nullableString", "description": "CLAUDE_CODE_SESSION_ID of the shell that started cx; a sub-agent's runs carry its parent session's id."},
+        "output_path": {"$ref": "#/$defs/nullableString"},
+        "write_target": {"$ref": "#/$defs/nullableString"},
+        "task_output": {"$ref": "#/$defs/nullableString"},
+        "raw_stream": {"$ref": "#/$defs/nullableString", "description": "The live Codex event stream while the run is running."},
+        "result_path": {"$ref": "#/$defs/nullableString", "description": "Set at exit: the first of output_path, write_target, the failed run's .jsonl archive, task_output."}
+      }
+    },
+    "listing": {
+      "type": "object",
+      "required": ["schema", "records_dir", "written_at", "runs"],
+      "properties": {
+        "schema": {"const": "cx-runs/v1"},
+        "records_dir": {"type": "string"},
+        "written_at": {"type": "string", "format": "date-time"},
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["run_id", "role", "started_at", "state", "verdict", "result_path"],
+            "properties": {
+              "run_id": {"type": "string"},
+              "role": {"type": "string"},
+              "model": {"$ref": "#/$defs/nullableString"},
+              "effort": {"$ref": "#/$defs/nullableString"},
+              "cwd": {"$ref": "#/$defs/nullableString"},
+              "started_at": {"$ref": "#/$defs/time"},
+              "ended_at": {"$ref": "#/$defs/time"},
+              "state": {"$ref": "#/$defs/state"},
+              "verdict": {"$ref": "#/$defs/verdict"},
+              "exit_status": {"type": ["integer", "null"]},
+              "reason": {"$ref": "#/$defs/nullableString"},
+              "result_path": {"$ref": "#/$defs/nullableString"},
+              "child_pgid": {"type": ["integer", "null"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}
