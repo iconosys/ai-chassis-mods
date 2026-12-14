@@ -26,6 +26,15 @@
         "draft-safety-and-refusal",
         "busy-retry-expiry-and-opt-out"
       ]
+    },
+    "codex-runs": {
+      "manifest": "translation/codex-runs/mod.json",
+      "behaviors": [
+        "session-runs-render",
+        "liveness-and-unavailable-states",
+        "draft-preserving-actions",
+        "toasts-and-timer-teardown"
+      ]
     }
   }
 }

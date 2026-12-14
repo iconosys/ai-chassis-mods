@@ -19,6 +19,12 @@
       "manifest": "plugins/compact-guard/.claude-plugin/plugin.json",
       "paths": ["plugins/compact-guard/"],
       "ignore": ["*.test.ts", "*/tests/*"]
+    },
+    {
+      "name": "codex-runs",
+      "manifest": "plugins/codex-runs/.claude-plugin/plugin.json",
+      "paths": ["plugins/codex-runs/"],
+      "ignore": ["*.test.ts", "*/tests/*"]
     }
   ]
 }

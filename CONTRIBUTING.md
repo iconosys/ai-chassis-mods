@@ -32,13 +32,14 @@ claude plugin validate .
 claude plugin test plugins/ai-harness
 claude plugin test plugins/gmail-inbox
 claude plugin test plugins/compact-guard
-python3 scripts/check_allowlist.py
+claude plugin test plugins/codex-runs
+python3 scripts/check_allowlist.py plugins/ai-harness plugins/codex-runs
 ```
 
 When you add a hook, a `$` call or an environment read to a plugin, add it to that plugin's
 `ALLOWLIST.toml` in the same commit. Keep every `$` call in the plugin's `hooks/register.ts`.
 
-The `ai-harness` plugin's test fixtures live in `plugins/ai-harness/hooks/tests/fixtures/`. Each
+The `ai-harness` and `codex-runs` plugins keep test fixtures in `plugins/<name>/hooks/tests/fixtures/`. Each
 `<name>.json` has a `<name>.json.ts` twin that holds `export default ` followed by the same JSON and
 a `;`, because the test kit loads modules, not JSON. Change both together.
 

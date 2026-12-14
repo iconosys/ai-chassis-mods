@@ -1,0 +1,10 @@
+{
+  "target": "claude",
+  "api": "2.1.346",
+  "capabilities": {
+    "session-runs-render": "claude plugin test plugins/codex-runs",
+    "liveness-and-unavailable-states": "claude plugin test plugins/codex-runs",
+    "draft-preserving-actions": "claude plugin test plugins/codex-runs",
+    "toasts-and-timer-teardown": "claude plugin test plugins/codex-runs"
+  }
+}

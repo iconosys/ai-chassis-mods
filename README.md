@@ -1,6 +1,6 @@
 # ai-chassis-mods
 
-A Claude Code plugin marketplace with three plugins that draw in the Claude Code terminal UI from
+A Claude Code plugin marketplace with four plugins that draw in the Claude Code terminal UI from
 versioned JSON files on the local disk. Each plugin only reads those files and draws; a separate
 program on the same machine (the producer) writes them. With no producer installed, each plugin
 draws its unavailable state or nothing at all, and makes no call.
@@ -10,6 +10,7 @@ draws its unavailable state or nothing at all, and makes no call.
 | `ai-harness` | Indicator chips and an Inbox row above the prompt, an optional detail pane, toasts | `aih-indicators/v1` and `aih-inbox/v1` |
 | `gmail-inbox` | A released-mail summary and draft status above the prompt, an optional pane | the mail pane contract |
 | `compact-guard` | Nothing; it runs `/compact` or one slash command in its own session | the compact request and inject files |
+| `codex-runs` | The cx (Codex) runs this session started, above the prompt and in a pane, toasts | `cx-run/v2` records and the `cx-runs/v1` listing |
 
 ## Install
 
@@ -18,6 +19,7 @@ claude plugin marketplace add https://github.com/sergeiwallace/ai-chassis-mods.g
 claude plugin install ai-harness@ai-chassis-mods
 claude plugin install gmail-inbox@ai-chassis-mods
 claude plugin install compact-guard@ai-chassis-mods
+claude plugin install codex-runs@ai-chassis-mods
 ```
 
 Install only the plugins you want. `claude plugin disable <name>@ai-chassis-mods` turns one off.
@@ -83,18 +85,44 @@ with a status line when it cannot be saved safely.
 
 With no producer: no request file appears and no interpreter is found, so the plugin does nothing.
 
+## codex-runs
+
+It shows the runs of `cx`, a wrapper that runs Codex legs under a supervisor, that this session
+started, the main loop and its sub-agents alike. The band shows one row while a run is running or
+ended in the last 10 minutes, such as `cx 2 running · 1 failed · 1 lost`. Click it, or run
+`/codex-runs`, to open the pane, which Escape closes. Each row gives the role, model and effort,
+the verdict, the runtime, the run id, the working folder and the result path. `[output]` shows the
+last 200 lines of the result, or of the live stream while the run is running, as plain text.
+`[path]` fills the prompt box with the result path. `[stop]` fills it with `/codex runs stop <run
+id>` and leaves submitting it to you. The plugin never signals a process. Each run that ends
+raises a toast. In VS Code, which has no band, it sets one status line.
+
+It lists the records directory every 5 seconds, or every 2 while the pane is open, and reads a
+record only when its modification time changes. It keeps the records whose `claude_session_id` is
+this session's id. A record says `running` until cx finishes it, so while one does the plugin runs
+`cx runs ls --session <id> --json` every 30 seconds, and on pane open or `[refresh]`, for the
+verdict: `lost` means neither the wrapper nor its supervisor is alive, and that run wrote no result.
+That command also names the records directory. When cx is not on `PATH` the plugin falls back to
+`<state root>/ai-harness/agent-sessions/cx-runs`, the state root being `$XDG_STATE_HOME` (default
+`~/.local/state`), or `%LOCALAPPDATA%` on Windows. The schema is
+[contracts/cx-runs.schema.json](contracts/cx-runs.schema.json).
+
+With no records directory, the pane says `cx run records unavailable: <reason>`. With a cx too old
+to list runs by session, it says how many records carry no session id and to update cx.
+
 ## Contracts
 
 [contracts/fleet-mod-ui.schema.json](contracts/fleet-mod-ui.schema.json) describes the two drawing
 profiles the plugins follow: `band-pane` (`ai-harness`, `gmail-inbox`) and `headless-transport`
 (`compact-guard`). [contracts/mail-pane.schema.json](contracts/mail-pane.schema.json) is the mail
-pane file. The plugins never write a contract file the producer owns, except compact-guard's
+pane file. [contracts/cx-runs.schema.json](contracts/cx-runs.schema.json) is the cx run record and
+the `cx runs ls` listing. The plugins never write a contract file the producer owns, except compact-guard's
 verdicts.
 
 ## Permissions
 
 Each plugin lists every hook, `$` call and environment variable it uses in its own
-`ALLOWLIST.toml`. `scripts/check_allowlist.py` holds the `ai-harness` plugin to its list, by a
+`ALLOWLIST.toml`. `scripts/check_allowlist.py` holds the `ai-harness` and `codex-runs` plugins to their lists, by a
 source scan and by what `claude plugin validate --json` reports. It fails on anything outside the
 list and on any `tool.check` or `tool.call` hook, prompt submit, model call, environment write or
 network host, whether or not the list names it.
@@ -108,7 +136,8 @@ claude plugin validate .
 claude plugin test plugins/ai-harness
 claude plugin test plugins/gmail-inbox
 claude plugin test plugins/compact-guard
-python3 scripts/check_allowlist.py
+claude plugin test plugins/codex-runs
+python3 scripts/check_allowlist.py plugins/ai-harness plugins/codex-runs
 ```
 
 Raise a plugin's `version` in its `.claude-plugin/plugin.json` whenever a shipped file under its
