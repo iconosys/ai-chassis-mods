@@ -1,0 +1,4 @@
+{
+  "description": "The codex-runs mod: a band row, the /codex-runs pane and toasts drawn from the cx run records of this session",
+  "modules": ["./register.ts"]
+}
