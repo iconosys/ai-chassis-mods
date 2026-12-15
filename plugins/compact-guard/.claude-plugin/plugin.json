@@ -1,1 +1,1 @@
-{"name": "compact-guard", "version": "0.3.0", "description": "Compacts this session, or runs one slash command in it, in process when nothing can type into it", "author": {"name": "Sergei Wallace"}}
+{"name": "compact-guard", "version": "0.3.1", "description": "Compacts this session, or runs one slash command in it, in process when nothing can type into it", "author": {"name": "Sergei Wallace"}}

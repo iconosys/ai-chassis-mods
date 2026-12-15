@@ -7,6 +7,12 @@ minor release may change its interface; a patch release only fixes defects and d
 
 ## [Unreleased]
 
+### Fixed
+
+- `compact-guard` 0.3.1: a claimed request the mod did not run (the claim printed no request, or a
+  running turn's hand-back failed) is closed as `failed` with the reason. It used to keep the
+  claim's `consumed` verdict, which the library reads as a compaction still on its way.
+
 ### Added
 
 - The `ai-chassis-mods` marketplace, with `ai-harness` 0.6.0, `gmail-inbox` 0.3.0 and

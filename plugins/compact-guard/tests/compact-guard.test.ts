@@ -127,7 +127,9 @@ async function world(on, options = {}) {
     if (e.argv[2] === 'ai_harness.prompt_injection') {
       const [, , , , verb, , , , useCase, , attempt] = e.argv
       calls.slot.push([verb, attempt])
-      return ran(...slot(verb, useCase, attempt))
+      const [code, out] = slot(verb, useCase, attempt)
+      if (verb === 'claim' && code === 0 && options.claimStdout !== undefined) return ran(0, options.claimStdout)
+      return ran(code, out)
     }
     calls.bridge.push(e.argv.slice(4))
     const verb = e.argv[4]
@@ -293,7 +295,7 @@ test('session start records presence through the supervisor bridge', async ($, o
   on('command.register', () => ({ value: { command: 'compact-guard' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  expect(calls.bridge[0]).toEqual(['presence', '--session', SESSION, '--mod-version', '0.3.0', '--cc-version', '2.1.326'])
+  expect(calls.bridge[0]).toEqual(['presence', '--session', SESSION, '--mod-version', '0.3.1', '--cc-version', '2.1.326'])
 })
 
 // The supervisor asks whether the mod is loaded DURING the save-state turn, and
@@ -515,4 +517,20 @@ test('an expired request never touches the draft', async ($, on) => {
   await endTurn($)
   expect(calls.draft).toEqual([])
   expect(calls.fills).toEqual([])
+})
+
+// Measured on a Windows host: an attempt read `consumed` for over 17 minutes, with no
+// compaction and no later verdict. The claim had moved the request out of its slot, so a
+// pass that then dropped it without a verdict left an attempt nothing would ever run again,
+// which the library reads as a compaction still on its way.
+test('a claim whose output is not the request it took records failed and never compacts', async ($, on) => {
+  const [path, body] = await libraryRequest('compact', 'compact', '', 'k1')
+  const { files, calls } = await world(on, { files: { [path]: body }, claimStdout: 'WARNING: something\n{"attempt_id": "k1"' })
+  await endTurn($)
+  expect(calls.compact.length).toBe(0)
+  const verdict = await verdicts(files, 'k1')
+  expect(verdict.state).toBe('failed')
+  expect(verdict.detail).toContain('WARNING: something')
+  await endTurn($)
+  expect(calls.compact.length).toBe(0)
 })
